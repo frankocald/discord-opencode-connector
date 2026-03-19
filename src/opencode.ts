@@ -4,7 +4,8 @@ export class OpencodeService {
   private client: OpencodeClient;
 
   constructor(url: string) {
-    this.client = createOpencodeClient({ url });
+    // SDK expects baseUrl in the config
+    this.client = createOpencodeClient({ baseUrl: url } as any);
   }
 
   async createSession(): Promise<string> {
@@ -18,11 +19,20 @@ export class OpencodeService {
   async sendMessage(sessionId: string, content: string): Promise<string> {
     const { data } = await this.client.session.prompt({
       path: { id: sessionId },
-      body: { content },
+      body: {
+        parts: [{ type: 'text', text: content }],
+      } as any,
     });
-    if (!data?.content) {
+
+    if (!data?.parts) {
       throw new Error('Failed to get response from OpenCode');
     }
-    return data.content;
+
+    // Extract text from parts
+    const textParts = data.parts
+      .filter((part: any) => part.type === 'text')
+      .map((part: any) => part.text);
+
+    return textParts.join('');
   }
 }

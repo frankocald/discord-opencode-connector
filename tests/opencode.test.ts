@@ -5,7 +5,12 @@ vi.mock('@opencode-ai/sdk', () => ({
   createOpencodeClient: vi.fn(() => ({
     session: {
       create: vi.fn().mockResolvedValue({ data: { id: 'test-session-id' } }),
-      prompt: vi.fn().mockResolvedValue({ data: { id: 'test-message-id', content: 'Hello' } }),
+      prompt: vi.fn().mockResolvedValue({
+        data: {
+          info: { id: 'test-message-id' },
+          parts: [{ type: 'text', text: 'Hello' }],
+        },
+      }),
     },
   })),
 }));
@@ -23,7 +28,7 @@ describe('OpencodeService', () => {
   });
 
   it('should send a message and return response', async () => {
-    const response = await service.sendMessage('test-session-id', 'Hello');
-    expect(response).toBe('Hello');
+    const response = await service.sendMessage('test-session-id', 'Hi');
+    expect(response).toBe('Hello'); // Mock returns 'Hello'
   });
 });
